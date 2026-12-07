@@ -46,6 +46,7 @@ public class OrderSummary {
   private static final double DISCOUNT_THRESHOLD = 200.0;
   private static final double DISCOUNT_RATE = 0.10;
   private static final double TAX_RATE = 0.13;
+  private static final double PREMIUM_THRESHOLD = 100.0;
 
   /**
    * Builds a human-readable, multi-line summary of an order.
@@ -59,15 +60,11 @@ public class OrderSummary {
    * @param itemPrices the price of each item, in the same order as {@code itemNames}
    * @return the formatted summary, with lines separated by {@code \n}
    */
-
-
   public static String summarize(String customer, String[] itemNames, double[] itemPrices) {
 
-    double subtotal = 0.0;
-    subtotal = getSubtotal(itemPrices, subtotal);
+    double subtotal = getSubtotal(itemPrices);
 
-    int premiumCount = 0;
-    premiumCount = getPremiumCount(itemPrices, premiumCount);
+    int premiumCount = getPremiumCount(itemPrices);
 
     double discount = 0.0;
     if (subtotal > DISCOUNT_THRESHOLD) {
@@ -78,11 +75,11 @@ public class OrderSummary {
     double total = taxable + tax;
 
     StringBuilder report = createReport(customer, itemNames, itemPrices);
-    format_report(itemNames, report, premiumCount, subtotal, discount, tax, total);
+    formatReport(itemNames, report, premiumCount, subtotal, discount, tax, total);
     return report.toString();
   }
 
-  private static void format_report(String[] itemNames, StringBuilder report, int premiumCount, double subtotal, double discount, double tax, double total) {
+  private static void formatReport(String[] itemNames, StringBuilder report, int premiumCount, double subtotal, double discount, double tax, double total) {
     report.append(String.format(Locale.US, "Items: %d\n", itemNames.length));
     report.append(String.format(Locale.US, "Premium items: %d\n", premiumCount));
     report.append(String.format(Locale.US, "Subtotal: $%.2f\n", subtotal));
@@ -101,16 +98,18 @@ public class OrderSummary {
     return report;
   }
 
-  private static int getPremiumCount(double[] itemPrices, int premiumCount) {
+  private static int getPremiumCount(double[] itemPrices) {
+    int premiumCount = 0;
     for (int i = 0; i < itemPrices.length; i++){
-      if (itemPrices[i] >= 100.0){
+      if (itemPrices[i] >= PREMIUM_THRESHOLD){
         premiumCount++;
       }
     }
     return premiumCount;
   }
 
-  private static double getSubtotal(double[] itemPrices, double subtotal) {
+  private static double getSubtotal(double[] itemPrices) {
+    double subtotal = 0.0;
     for (int i = 0; i < itemPrices.length; i++) {
       subtotal += itemPrices[i];
     }
